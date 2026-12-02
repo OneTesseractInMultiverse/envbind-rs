@@ -5,6 +5,23 @@ requirements compatible with that minimum and review CI tooling separately.
 `Cargo.lock` remains untracked; release validation preserves its generated,
 audited lockfile in the release artifact.
 
+## Review on 2026-12-01
+
+The published envbind 0.2.1 lockfile, both fresh root resolutions and the fuzz
+workspace passed the December 1 RustSec audit. The upstream lockfiles for the
+CI tools still contained affected packages. The
+[tooling review](https://github.com/OneTesseractInMultiverse/envbind-rs/issues/57)
+records the findings.
+
+CI and release validation build cargo-audit from the pinned upstream
+[dependency update](https://github.com/RustSec/rustsec/commit/865ea9d8f7b69e4262cc4ad236fa98e881d7f21f)
+and its workspace lockfile. This revision removes the affected heapless
+dependency and includes patched URL and transport dependencies. At the time
+of this review, the latest crates.io release of cargo-audit is 0.23.0.
+The cargo-fuzz source stays at
+0.13.2. Its reviewed lockfile updates anyhow to 1.0.105, crossbeam-epoch to
+0.9.21 and rustix to 1.1.6.
+
 ## Review on 2026-11-24
 
 The [November 24 audit](https://github.com/OneTesseractInMultiverse/envbind-rs/actions/runs/45424073019)
@@ -345,14 +362,15 @@ prevent an audit-only run from cancelling full CI.
 The job has a 15-minute timeout, read-only repository permissions, checkout
 credentials disabled, and no publishing credentials. It installs the pinned
 cargo-audit version on stable Rust, generates two fresh root lockfiles using
-`fallback` and `allow`, and audits those plus the unchanged `fuzz/Cargo.lock`.
+`fallback` and `allow`, and audits those plus `fuzz/Cargo.lock` and the
+lockfiles used to install cargo-audit and cargo-fuzz.
 Every audit fetches the current RustSec database; no cached-only, stale,
 target-filtered, or advisory-ignore mode is used. Vulnerabilities and all
 warnings fail the job (`--deny warnings`). A failed audit still allows the
 other graphs to be checked, while preserving the failing job status. Registry,
 database, or dependency-resolution errors never count as a clean audit.
 
-Each run retains the three lockfiles and JSON reports in
+Each run retains the five lockfiles and JSON reports in
 `security-audit-<run-id>-<attempt>` for 14 days, including evidence available
 when a check fails. The reports record database freshness and findings. Copy
 the artifact into the advisory investigation before it expires; rerunning a
@@ -448,12 +466,14 @@ Dependabot checks Cargo, GitHub Actions, and the Python workflow test
 requirements weekly. Keep action references pinned to full release commit SHAs
 with matching version comments, and review major-version migration notes.
 
-The `cargo install cargo-audit --locked --version ...` commands are not covered
-by Dependabot's Cargo manifest updates. At each dependency refresh and before
-a release, check the current stable cargo-audit release and update both
-`ci.yml` and `publish.yml`. Install and run that exact version, review advisories
-and warnings, and check that its required Rust version is supported by the
-stable toolchain used for CI tooling.
+Both workflows use `bash .github/scripts/install-ci-tool.sh cargo-audit`.
+The installer checks out a full upstream commit and builds with `--locked`.
+Review the source pin and its workspace lockfile together when a stable
+cargo-audit release becomes available. The same installer builds cargo-fuzz
+from its release commit using `.github/tools/cargo-fuzz.lock`. To refresh
+that lock, copy it to the pinned checkout as `Cargo.lock`, update the affected
+packages with `cargo update -p`, audit the result, and copy it back. Verify the
+installed tools with the security audit and bounded fuzz jobs.
 
 For runtime updates, inspect `cargo tree`, test both resolution modes, and run
 the local verification, package, and publish dry-run gates. Confirm the release

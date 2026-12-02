@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
 JOB = WORKFLOW["jobs"]["security"]
 AUDIT = next(step for step in JOB["steps"] if step.get("name") == "Audit dependencies")
+GRAPHS = ["root-fallback", "root-allow", "fuzz", "cargo-audit", "cargo-fuzz"]
 
 
 class SecurityAuditTests(unittest.TestCase):
@@ -24,6 +25,10 @@ class SecurityAuditTests(unittest.TestCase):
         self.root = Path(temporary.name)
         (self.root / "fuzz").mkdir()
         (self.root / "fuzz/Cargo.lock").write_text("committed fuzz graph\n")
+        (self.root / ".github/tools").mkdir(parents=True)
+        (self.root / ".github/tools/cargo-fuzz.lock").write_text("fuzz tool graph\n")
+        (self.root / "target/security-audit").mkdir(parents=True)
+        (self.root / "target/security-audit/cargo-audit.lock").write_text("audit tool graph\n")
         (self.root / "Cargo.lock").write_text("stale local graph\n")
         tools = self.root / "tools"
         tools.mkdir()
@@ -67,9 +72,10 @@ else:
         evidence = self.root / "target/security-audit"
         self.assertEqual(
             (result.returncode,
-             [(evidence / f"{graph}.lock").read_text() for graph in ["root-fallback", "root-allow", "fuzz"]],
+             [(evidence / f"{graph}.lock").read_text() for graph in GRAPHS],
              (self.root / "fuzz/Cargo.lock").read_text(), (self.root / "Cargo.lock").exists()),
-            (0, ["fallback\n", "allow\n", "committed fuzz graph\n"], "committed fuzz graph\n", False),
+            (0, ["fallback\n", "allow\n", "committed fuzz graph\n", "audit tool graph\n",
+                 "fuzz tool graph\n"], "committed fuzz graph\n", False),
             result.stderr,
         )
 
@@ -77,11 +83,11 @@ else:
         self.run_audit()
         self.assertEqual(self.audit_calls(), [
             ["audit", "--deny", "warnings", "--json", "--file", f"target/security-audit/{graph}.lock"]
-            for graph in ["root-fallback", "root-allow", "fuzz"]
+            for graph in GRAPHS
         ])
 
     def test_failure_in_any_graph_fails_job_and_still_checks_other_graphs(self):
-        for graph in ["root-fallback", "root-allow", "fuzz"]:
+        for graph in GRAPHS:
             with self.subTest(graph=graph):
                 (self.root / "trace.jsonl").write_text("")
                 result = self.run_audit(FAIL_GRAPH=graph)
@@ -89,7 +95,7 @@ else:
                 self.assertEqual((result.returncode, len(self.audit_calls()),
                                   report.exists(),
                                   "Synthetic advisory, warning, or fetch failure" in result.stderr),
-                                 (1, 3, True, True), result.stderr)
+                                 (1, len(GRAPHS), True, True), result.stderr)
 
     def test_resolution_failure_cannot_be_reported_as_clean_audit(self):
         for mode in ["fallback", "allow"]:

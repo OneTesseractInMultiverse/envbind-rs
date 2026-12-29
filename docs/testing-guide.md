@@ -193,9 +193,9 @@ main protection drift, and API access failures. It never changes repository
 settings. Live approval-gate verification is a separate maintainer procedure
 using the token-free fixture in the [release control runbook](release-controls.md).
 
-PyYAML 6.0.4 is a pinned, MIT-licensed test dependency used to read the actual
-workflow YAML. It has no runtime dependencies and is excluded from the Rust
-crate package. Maintain its pin with the other CI tooling dependencies.
+The workflow tests use PyYAML to read the actual workflow files. Its version
+is pinned in `.github/tests/requirements.txt`. This MIT-licensed test dependency
+has no runtime dependencies and is excluded from the Rust crate package.
 
 Also run `actionlint` from the repository root when changing workflow YAML.
 Install ShellCheck alongside it to include shell diagnostics. This is a

@@ -7,6 +7,12 @@ audited lockfile in the release artifact.
 
 ## Review on 2026-12-29
 
+The published 0.2.1 archive includes `serde_json` 1.0.154. Fresh resolutions
+select a patched version, but existing application lockfiles can retain the
+older dependency. Version 0.2.2 requires at least 1.0.157 in both the library
+and fuzz workspace. See the [migration guide](migrating-to-0.2.md) for how
+to refresh an application's lockfile. Workflow tests now use PyYAML 6.0.5.
+
 The December advisories for `serde_json` affect the tool lockfiles reviewed
 on December 1. CI and release validation now use the
 [December RustSec revision](https://github.com/RustSec/rustsec/commit/5e1cc17be066e5cc1381c8c0cef20f003a0a3ee3).

@@ -9,10 +9,11 @@ The latest published minor line receives vulnerability fixes.
 | `0.2.x` | Supported |
 | `0.1.x` | Superseded; upgrade to 0.2.x for the reviewed fixes |
 
-Version 0.2.1 requires `url` 2.5.9 or later in the compatible 2.x line and
-includes the upstream fix for [RUSTSEC-2026-0592](https://rustsec.org/advisories/RUSTSEC-2026-0592.html).
-See the [migration guide](docs/migrating-to-0.2.md) for instructions on upgrading
-from 0.1.x or refreshing an application's 0.2.0 lockfile.
+Version 0.2.2 requires `serde_json` 1.0.157 or later in the 1.x series to
+cover the [December JSON advisories](CHANGELOG.md). Version 0.2.1 introduced
+the `url` 2.5.9 minimum for [RUSTSEC-2026-0592](https://rustsec.org/advisories/RUSTSEC-2026-0592.html).
+The [migration guide](docs/migrating-to-0.2.md) covers upgrades and how to
+refresh the dependency lockfile for earlier 0.2 releases.
 
 ## Reporting a Vulnerability
 
@@ -33,7 +34,8 @@ dependency changes require review and the normal CI checks before merging.
 The `Security audit` job runs on pull requests, pushes to `main`, and daily at
 07:23 UTC against the default branch. A manual audit-only mode runs the same
 job. It fetches the RustSec advisory database and checks fresh MSRV-compatible
-and stable dependency resolutions plus the committed fuzz lockfile. Both CI and
+and stable dependency resolutions, the committed fuzz workspace lockfile,
+and the lockfiles used to build cargo-audit and cargo-fuzz. Both CI and
 release validation reject vulnerabilities and all cargo-audit warnings,
 including unmaintained, unsound, notice, and yanked-package findings. Database
 fetch and dependency-resolution failures also fail the check.

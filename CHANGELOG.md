@@ -4,6 +4,15 @@ User-facing changes are tracked in this file.
 
 The project uses semantic versioning.
 
+## 0.2.2 - 2026-12-29 (release preparation)
+
+- Require `serde_json` 1.0.157 or later in the 1.x series. This patch includes
+  upstream fixes for [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html),
+  [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html)
+  and [RUSTSEC-2026-0659](https://rustsec.org/advisories/RUSTSEC-2026-0659.html).
+  Existing 0.2 applications can keep their field definitions and validators.
+- Audit the dependency lockfiles used to build the CI and release tools.
+
 ## 0.2.1 - 2026-11-24
 
 Published on [crates.io](https://crates.io/crates/envbind/0.2.1).

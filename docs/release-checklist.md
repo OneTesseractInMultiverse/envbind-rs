@@ -25,10 +25,12 @@ locations. Confirm that public API changes appear in `README.md` and `/docs`.
 
 Commit and review the release changes first. Run the local gates from a clean
 checkout of the selected commit, using a reviewed stable compiler and the
-cargo-audit version in [dependency maintenance](dependencies.md). Generate one
+cargo-audit revision in [dependency maintenance](dependencies.md). Generate one
 release resolution, audit it, then keep that same lockfile for every check:
 
 ```sh
+bash .github/scripts/install-ci-tool.sh cargo-audit
+cargo audit --deny warnings --file target/security-audit/cargo-audit.lock
 cargo generate-lockfile
 cargo audit --deny warnings --json > /tmp/envbind-release-audit.json
 make verify CARGO='cargo --locked'
@@ -52,7 +54,7 @@ and the committed fuzz lock, and that package documentation examples pass as
 described in the [readiness gates](release-readiness.md#final-candidate-gates).
 
 Review the [dependency maintenance guidance](dependencies.md), including the
-manually pinned cargo-audit version in both workflows and any MSRV constraints.
+shared cargo-audit source pin, tool lockfiles, and any MSRV constraints.
 
 Confirm that the package name and Rust library name are both `envbind`.
 

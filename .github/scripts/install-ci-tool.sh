@@ -5,7 +5,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 case "${1:-}" in
     cargo-audit)
         repository=https://github.com/RustSec/rustsec.git
-        revision=865ea9d8f7b69e4262cc4ad236fa98e881d7f21f
+        revision=5e1cc17be066e5cc1381c8c0cef20f003a0a3ee3
         package=cargo-audit
         ;;
     cargo-fuzz)

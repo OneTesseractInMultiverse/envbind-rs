@@ -5,6 +5,15 @@ requirements compatible with that minimum and review CI tooling separately.
 `Cargo.lock` remains untracked; release validation preserves its generated,
 audited lockfile in the release artifact.
 
+## Review on 2026-12-29
+
+The December advisories for `serde_json` affect the tool lockfiles reviewed
+on December 1. CI and release validation now use the
+[December RustSec revision](https://github.com/RustSec/rustsec/commit/5e1cc17be066e5cc1381c8c0cef20f003a0a3ee3).
+Its workspace lockfile and the reviewed cargo-fuzz 0.13.2 lockfile both select
+`serde_json` 1.0.157. The fuzz workspace also uses the patched version and
+replaces the yanked Serde 1.0.229 packages with 1.0.230.
+
 ## Review on 2026-12-01
 
 The published envbind 0.2.1 lockfile, both fresh root resolutions and the fuzz

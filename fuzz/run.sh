@@ -29,7 +29,8 @@ reject_output() {
 # Inspect the nearest existing parent before mkdir can change a seed directory.
 parent="$base"
 while [[ ! -d "$parent" ]]; do
-  [[ "${parent%/}" != */.. ]] || reject_output
+  # Creating a missing component before /.. can change the destination.
+  [[ "$parent" =~ /\.\./*$ ]] && reject_output
   parent="$(dirname -- "$parent")"
 done
 parent="$(cd -P -- "$parent" && pwd -P)"
@@ -37,6 +38,9 @@ while [[ -n "$parent" ]]; do
   [[ "$parent" -ef "$repo_root/fuzz/corpus" ]] && reject_output
   parent="${parent%/*}"
 done
+
+mkdir -p -- "$base"
+base="$(cd -P -- "$base" && pwd -P)"
 if [[ "$base" -ef "$repo_root" || "$base" -ef "$repo_root/fuzz" || -e "$base/Cargo.toml" ]]; then
   reject_output
 fi
@@ -46,8 +50,6 @@ for target in "${targets[@]}"; do
 done
 
 # Reuse discovered inputs, but never overwrite a previous run's evidence.
-mkdir -p -- "$base"
-base="$(cd -P -- "$base" && pwd -P)"
 output="$(mktemp -d "$base/run.XXXXXXXX")"
 printf 'Fuzz evidence: %s\n' "$output"
 

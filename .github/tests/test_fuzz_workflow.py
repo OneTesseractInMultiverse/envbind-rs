@@ -109,6 +109,13 @@ if args[1:3] == ["fuzz", "run"] and args[3] == os.environ.get("FAIL_TARGET"):
                 self.assertEqual((result.returncode, self.invocations(), list(base.glob("run.*"))),
                                  (2, [], []))
 
+    def test_unresolved_parent_traversal_cannot_create_an_alias_for_the_fuzz_workspace(self):
+        result = self.run_runner("1", "1", FUZZ_OUTPUT_DIR="fuzz/missing/..//")
+        self.assertEqual(
+            (result.returncode, len(self.invocations()), (self.root / "fuzz/missing").exists()),
+            (2, 0, False),
+        )
+
     def test_build_failure_preserves_previous_evidence_and_reuses_only_corpus(self):
         base = self.root / "output with spaces"
         base.mkdir()

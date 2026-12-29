@@ -42,6 +42,13 @@ class CiWorkflowTests(unittest.TestCase):
             [("Rust 1.85.0", "ubuntu-latest")],
         )
 
+    def test_msrv_runs_the_downstream_consumer_check(self):
+        checks = [
+            step.get("if") for step in self.jobs["rust"]["steps"]
+            if step.get("run") == "bash .github/scripts/check-msrv-consumer.sh"
+        ]
+        self.assertEqual(checks, ["matrix.toolchain == '1.85.0'"])
+
     def test_required_stable_gate_runs_after_unsuccessful_matrix(self):
         gate = self.jobs["rust-stable"]
         self.assertEqual(

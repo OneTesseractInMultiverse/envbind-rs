@@ -65,7 +65,7 @@ limits. Add the dependency:
 
 ```toml
 [dependencies]
-envbind = "0.2.1"
+envbind = "0.2.2"
 ```
 
 Then import the Rust crate name:

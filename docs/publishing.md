@@ -132,6 +132,15 @@ configuration recovery and safe approval-gate testing.
 
 ## Current Registry Status
 
+Version [0.2.2](https://crates.io/crates/envbind/0.2.2) was published on
+2026-12-29 from tag `v0.2.2`, commit
+`a4f393b26f69fe30a32b7791c6b5ca6902b8e9a3`. The registry identifies the
+[protected publishing run](https://github.com/OneTesseractInMultiverse/envbind-rs/actions/runs/52581524166)
+as the publisher. The downloaded crate matches the package in the
+[release validation bundle](https://github.com/OneTesseractInMultiverse/envbind-rs/releases/download/v0.2.2/envbind-0.2.2-validation.zip)
+byte for byte. Its SHA-256 is
+`1d0f4e698a4c50e3a6e411fdd2eea06a7ed93c41b7f8c885fdb4b50fc480c00b`.
+
 Version [0.2.1](https://crates.io/crates/envbind/0.2.1) was published on
 2026-11-24 from tag `v0.2.1`, commit
 `338b90417dcbb5c377305dbff8edc4db6d2b7db8`. The registry identifies the

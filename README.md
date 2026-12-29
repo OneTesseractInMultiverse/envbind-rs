@@ -68,7 +68,15 @@ limits. Add the dependency:
 envbind = "0.2.2"
 ```
 
-Then import the Rust crate name:
+**Building with Rust 1.85?** Set `rust-version = "1.85"` in the consuming
+package and use [Cargo resolver 3](https://doc.rust-lang.org/edition-guide/rust-2024/cargo-resolver.html)
+to prefer compatible dependencies. Standalone Rust 2024 packages use it by
+default. For a Rust 2021 application, set `resolver = "3"` under `[package]`.
+For a workspace, set it under `[workspace]` in the root manifest instead.
+See [Rust 1.85 dependency resolution](SUPPORT.md#rust-185-dependency-resolution)
+if you already have a lockfile.
+
+Import the crate in Rust:
 
 ```rust
 use envbind::{Binder, Environment, ParameterSource, StringVar};

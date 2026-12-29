@@ -96,6 +96,10 @@ jobs:
       - name: Check
         run: cargo check --all-targets
 
+      - name: Check downstream Rust 2021 consumer
+        if: matrix.toolchain == '1.85.0'
+        run: bash .github/scripts/check-msrv-consumer.sh
+
       - name: Lint
         if: matrix.toolchain == 'stable'
         run: cargo clippy --all-targets --all-features -- -D warnings

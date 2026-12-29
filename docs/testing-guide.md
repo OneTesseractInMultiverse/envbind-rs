@@ -141,6 +141,13 @@ plus Rust 1.85 on Linux. See [Support](../SUPPORT.md#supported-platforms) for th
 tested targets and the OS-version boundary. The job logs include the compiler's
 host target; no cross-compilation is used for these tests.
 
+The Rust 1.85 job also runs `bash .github/scripts/check-msrv-consumer.sh`.
+It clears the CI resolver override and runs a temporary Rust 2021 application
+against the checkout with [resolver 3](../SUPPORT.md#rust-185-dependency-resolution).
+The application starts with its own fresh lockfile and uses the shared build
+directory. To reproduce the check locally, install Rust 1.85.0 with rustup
+and run the script from the repository root.
+
 The required `Rust 1.85.0` and `Security audit` check names are unchanged.
 `Rust stable` is now an aggregate gate that depends on the entire Rust matrix,
 including the MSRV. It uses `always()` and explicitly rejects every result
@@ -163,7 +170,7 @@ audit. See the [audit runbook](dependencies.md#ongoing-advisory-checks).
 
 ## Release Workflow Tests
 
-The separate `Release workflow tests` CI job runs 77 regression tests covering
+The separate `Release workflow tests` CI job runs regression tests covering
 the publishing workflow, CI matrix, documentation inventory, security audits,
 fuzz runner, and release-control preflight. Run it locally from the full Git
 checkout with Python 3.11 or newer, Git, and an installed stable Rust toolchain:

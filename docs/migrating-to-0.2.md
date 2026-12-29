@@ -3,9 +3,11 @@
 Version 0.2.0 was published on 2026-11-16 and supersedes 0.1.0. The
 repository's intermediate 0.1.1 metadata correction was not published and is
 included in 0.2.0. Version 0.2.1 raises the minimum `url` dependency to 2.5.9.
-Applications upgrading from 0.2.0 can keep their existing field definitions
-and validators. Applications staying on 0.2.0 should refresh their own lockfile
-with `cargo update -p url` to pick up the upstream security fix.
+Version 0.2.2 raises the minimum `serde_json` dependency to 1.0.157.
+Applications upgrading within 0.2 can keep their field definitions and
+validators. If you stay on 0.2.0 or 0.2.1, run `cargo update -p serde_json`
+and check that your lockfile selects at least 1.0.157. On 0.2.0, also run
+`cargo update -p url` and verify that it selects at least 2.5.9.
 
 ## Versioning Decision
 

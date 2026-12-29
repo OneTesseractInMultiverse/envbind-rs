@@ -80,7 +80,7 @@ Install the pinned tools without changing the default Rust toolchain:
 
 ```sh
 rustup toolchain install nightly-2026-09-24 --profile minimal --component rustfmt
-cargo +stable install cargo-fuzz --locked --version 0.13.2
+bash .github/scripts/install-ci-tool.sh cargo-fuzz
 bash fuzz/run.sh 20 20260924
 ```
 
@@ -136,7 +136,8 @@ job timeout covering installation and compilation too. Nightly and cargo-fuzz
 versions are pinned. The runner fetches against `fuzz/Cargo.lock` using
 `--locked`, then builds and runs offline and compares the lock before fuzzing
 and after each target. This compensates for cargo-fuzz lacking a `--locked`
-option. Security CI audits the fuzz lock in addition to both root resolutions.
+option. Security CI audits the fuzz workspace, both root resolutions, and the
+lockfiles used to build cargo-fuzz and cargo-audit.
 Runner tests simulate command failures and lock drift without starting a fuzzer.
 
 For a longer local run, choose a fresh output directory to start from just the

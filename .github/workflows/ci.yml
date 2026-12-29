@@ -151,7 +151,7 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal
           rustup toolchain install "$FUZZ_TOOLCHAIN" --profile minimal --component rustfmt
-          cargo +stable install cargo-fuzz --locked --version 0.13.2
+          bash .github/scripts/install-ci-tool.sh cargo-fuzz
 
       - name: Check fuzz formatting
         run: cargo +"$FUZZ_TOOLCHAIN" fmt --manifest-path fuzz/Cargo.toml --all -- --check
@@ -192,7 +192,7 @@ jobs:
           rustup default stable
 
       - name: Install cargo-audit
-        run: cargo install cargo-audit --locked --version 0.23.0
+        run: bash .github/scripts/install-ci-tool.sh cargo-audit
 
       - name: Audit dependencies
         run: |
@@ -204,8 +204,9 @@ jobs:
             cp Cargo.lock "target/security-audit/root-$resolution.lock"
           done
           cp fuzz/Cargo.lock target/security-audit/fuzz.lock
+          cp .github/tools/cargo-fuzz.lock target/security-audit/cargo-fuzz.lock
           rm -f Cargo.lock
-          for graph in root-fallback root-allow fuzz; do
+          for graph in root-fallback root-allow fuzz cargo-audit cargo-fuzz; do
             cargo audit --deny warnings --json --file "target/security-audit/$graph.lock" \
               | tee "target/security-audit/$graph.json" || audit_failed=1
           done

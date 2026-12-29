@@ -129,11 +129,12 @@ jobs:
           rustup default stable
 
       - name: Install cargo-audit
-        run: cargo install cargo-audit --locked --version 0.23.0
+        run: bash .github/scripts/install-ci-tool.sh cargo-audit
 
       - name: Audit dependencies
         run: |
           mkdir -p target/release
+          cargo audit --deny warnings --file target/security-audit/cargo-audit.lock
           cargo generate-lockfile
           cargo audit --deny warnings --json > target/release/audit.json
           cp Cargo.lock target/release/Cargo.lock

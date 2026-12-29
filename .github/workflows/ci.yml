@@ -168,11 +168,11 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
           path: |
-            fuzz/results/*.log
-            fuzz/results/*.txt
-            fuzz/results/Cargo.lock
-            fuzz/results/source.patch
-            fuzz/results/artifacts/**
+            fuzz/results/run.*/*.log
+            fuzz/results/run.*/*.txt
+            fuzz/results/run.*/Cargo.lock
+            fuzz/results/run.*/source.patch
+            fuzz/results/run.*/artifacts/**
 
   security:
     name: Security audit

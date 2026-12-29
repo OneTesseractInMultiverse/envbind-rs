@@ -163,7 +163,7 @@ audit. See the [audit runbook](dependencies.md#ongoing-advisory-checks).
 
 ## Release Workflow Tests
 
-The separate `Release workflow tests` CI job runs 77 regression tests covering
+The separate `Release workflow tests` CI job runs regression tests covering
 the publishing workflow, CI matrix, documentation inventory, security audits,
 fuzz runner, and release-control preflight. Run it locally from the full Git
 checkout with Python 3.11 or newer, Git, and an installed stable Rust toolchain:

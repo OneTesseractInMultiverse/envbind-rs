@@ -80,6 +80,58 @@ if args[1:3] == ["fuzz", "run"] and args[3] == os.environ.get("FAIL_TARGET"):
     def fuzz_runs(self):
         return [call for call in self.invocations() if call["args"][1:3] == ["fuzz", "run"]]
 
+    def test_unsafe_output_roots_fail_before_writing_or_running_tools(self):
+        lock = self.root / "Cargo.lock"
+        lock.write_text("application lock\n")
+        (self.root / "root-link").symlink_to(self.root, target_is_directory=True)
+        (self.root / "seed-link").symlink_to(self.root / "fuzz/corpus/json", target_is_directory=True)
+        (self.root / "application").mkdir()
+        (self.root / "application/Cargo.toml").touch()
+        cases = [".", "fuzz/..", "root-link", "application", "fuzz", "fuzz/corpus", "seed-link/new"]
+        for path in cases:
+            with self.subTest(path=path):
+                result = self.run_runner("1", "1", FUZZ_OUTPUT_DIR=path)
+                self.assertEqual(
+                    (result.returncode, len(self.invocations()), lock.read_text(),
+                     (self.root / "fuzz/Cargo.lock").read_text(),
+                     (self.root / path / "toolchain.txt").exists(), (self.root / "seed-link/new").exists()),
+                    (2, 0, "application lock\n", "# Synthetic lock fixture\n", False, False),
+                )
+
+    def test_writable_corpus_cannot_link_to_committed_seeds(self):
+        for relative in ["corpus", "corpus/json"]:
+            with self.subTest(relative=relative):
+                base = self.root / ("output-" + Path(relative).name)
+                link = base / relative
+                link.parent.mkdir(parents=True)
+                link.symlink_to(self.root / "fuzz" / relative, target_is_directory=True)
+                result = self.run_runner("1", "1", FUZZ_OUTPUT_DIR=str(base))
+                self.assertEqual((result.returncode, self.invocations(), list(base.glob("run.*"))),
+                                 (2, [], []))
+
+    def test_build_failure_preserves_previous_evidence_and_reuses_only_corpus(self):
+        base = self.root / "output with spaces"
+        base.mkdir()
+        legacy_lock = base / "Cargo.lock"
+        legacy_lock.write_text("previous lock\n")
+        first = self.run_runner("1", "123", FUZZ_OUTPUT_DIR=str(base))
+        previous, = base.glob("run.*")
+        crash = previous / "artifacts/json/crash-fixture"
+        crash.write_text("previous failure")
+        (base / "corpus/json/discovery").write_text("synthetic")
+        second = self.run_runner("1", "456", FUZZ_OUTPUT_DIR=str(base), FAIL_BUILD="1")
+        runs = sorted(
+            ((path / "budget.txt").read_text().splitlines()[1], (path / "scalars.log").exists(),
+             (path / "build.log").exists(), str(path) in first.stdout + second.stdout)
+            for path in base.glob("run.*")
+        )
+        self.assertEqual(
+            (first.returncode, second.returncode, runs, legacy_lock.read_text(), crash.read_text(),
+             (base / "corpus/json/discovery").read_text()),
+            (0, 77, [("seed=123", True, True, True), ("seed=456", False, True, True)],
+             "previous lock\n", "previous failure", "synthetic"),
+        )
+
     def test_every_target_receives_bounds_and_separate_writable_corpus(self):
         result = self.run_runner("2", "12345")
         observed = []
@@ -87,8 +139,9 @@ if args[1:3] == ["fuzz", "run"] and args[3] == os.environ.get("FAIL_TARGET"):
             args = call["args"]
             target = args[3]
             observed.append((target, call["offline"], args[4:6], args[7:]))
-        output = self.root / "fuzz/results"
-        expected = [(target, "true", [str(output / "corpus" / target), str(self.root / "fuzz/corpus" / target)],
+        base = self.root / "fuzz/results"
+        output, = base.glob("run.*")
+        expected = [(target, "true", [str(base / "corpus" / target), str(self.root / "fuzz/corpus" / target)],
                      ["-max_total_time=2", "-seed=12345", "-max_len=4096", "-timeout=5",
                       "-rss_limit_mb=1024", "-malloc_limit_mb=16",
                       f"-artifact_prefix={output}/artifacts/{target}/", "-print_final_stats=1"])
@@ -116,7 +169,7 @@ if args[1:3] == ["fuzz", "run"] and args[3] == os.environ.get("FAIL_TARGET"):
 
     def test_seed_corpus_remains_unchanged_and_metadata_is_retained(self):
         result = self.run_runner("1", "1")
-        output = self.root / "fuzz/results"
+        output, = (self.root / "fuzz/results").glob("run.*")
         retained = {name: (output / name).exists() for name in
                     ["toolchain.txt", "cargo-fuzz.txt", "source-commit.txt", "source.patch", "budget.txt", "Cargo.lock"]}
         seeds = [(self.root / "fuzz/corpus" / target / "seed").read_text() for target in TARGETS]
@@ -137,9 +190,9 @@ class FuzzWorkflowTests(unittest.TestCase):
         job = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())["jobs"]["fuzz"]
         step = next(step for step in job["steps"] if step.get("name") == "Retain synthetic failure evidence")
         self.assertEqual((step["if"], step["with"]["retention-days"], step["with"]["path"].splitlines()),
-                         ("failure()", 7, ["fuzz/results/*.log", "fuzz/results/*.txt",
-                                          "fuzz/results/Cargo.lock", "fuzz/results/source.patch",
-                                          "fuzz/results/artifacts/**"]))
+                         ("failure()", 7, ["fuzz/results/run.*/*.log", "fuzz/results/run.*/*.txt",
+                                          "fuzz/results/run.*/Cargo.lock", "fuzz/results/run.*/source.patch",
+                                          "fuzz/results/run.*/artifacts/**"]))
 
     def test_committed_seeds_match_targets_and_fit_input_domain(self):
         corpus = ROOT / "fuzz/corpus"

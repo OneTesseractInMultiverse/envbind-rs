@@ -141,20 +141,31 @@ lockfiles used to build cargo-fuzz and cargo-audit.
 Runner tests simulate command failures and lock drift without starting a fuzzer.
 
 For a longer local run, choose a fresh output directory to start from just the
-committed seeds:
+committed seeds.
 
 ```sh
-FUZZ_OUTPUT_DIR=/tmp/envbind-fuzz-long bash fuzz/run.sh 300 12345
+FUZZ_OUTPUT_DIR="$(mktemp -d)" bash fuzz/run.sh 300 12345
 ```
 
 This allows five minutes per target (about 25 minutes plus compilation).
-Reusing an output directory also reuses its discovered corpus. The runner saves
-compiler/host details, cargo-fuzz version, source commit, tracked source patch,
-dependency lock, budgets, logs, and failure inputs. Preserve these locally for
-reproduction. Record/stage new harness files before recording a local run so
-the source patch includes them. A seed alone does not guarantee an identical
-time-limited run across machines: use the same source, lock, tools, flags,
-starting corpus, and a saved failing input to reproduce a defect directly.
+Relative output paths start at the repository root. Choose a dedicated
+directory, separate from Cargo project roots and the committed seed tree.
+The runner rejects symlinks at the writable corpus directory or its target
+directories.
+
+Each invocation prints a fresh evidence directory under `FUZZ_OUTPUT_DIR`
+(default `fuzz/results`). Reusing the same base directory preserves earlier
+runs and shares discovered inputs in `corpus/<target>/`. Each `run.XXXXXXXX/`
+directory holds that invocation's compiler and host details, cargo-fuzz
+version, source commit, tracked source patch, lockfile snapshot, budgets and
+logs. Look for failure inputs in `run.XXXXXXXX/artifacts/<target>/`. An early
+failure leaves only the evidence collected up to that point.
+
+Keep the relevant run directory for reproduction. Stage new harness files
+before recording a local run so the source patch includes them. A seed alone
+does not guarantee an identical time-limited run across machines. Use the same
+source, lock, tools, flags, starting corpus, and a saved failing input to
+reproduce a defect directly.
 
 ```sh
 cargo +nightly-2026-09-24 fuzz run json /path/to/crash-input
